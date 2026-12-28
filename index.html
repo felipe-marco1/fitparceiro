@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitParceiro</title>
+<meta name="description" content="Acompanhe calorias, treinos, peso e sua meta de emagrecimento. 100% offline, dados só no seu aparelho.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2e7d32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitParceiro">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<style>
+:root{
+  --verde:#2e7d32; --verde-escuro:#1b5e20; --verde-claro:#e8f5e9;
+  --fundo:#f7f8f7; --cartao:#fff; --texto:#1c1e1c; --cinza:#6b726b;
+  --borda:#e2e6e2; --laranja:#ef6c00; --azul:#1565c0; --vermelho:#c62828;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--fundo); color:var(--texto);
+  padding-bottom:calc(72px + env(safe-area-inset-bottom));
+}
+header{
+  position:sticky; top:0; z-index:10;
+  background:var(--verde); color:#fff;
+  padding:calc(14px + env(safe-area-inset-top)) 16px 14px;
+  font-size:19px; font-weight:600;
+}
+main{padding:16px; max-width:560px; margin:0 auto}
+.aba{display:none}
+.aba.ativa{display:block}
+.cartao{
+  background:var(--cartao); border:1px solid var(--borda); border-radius:14px;
+  padding:16px; margin-bottom:16px;
+}
+.aviso{background:var(--verde-claro); border-color:#c8e6c9}
+.aviso b{display:block; margin-bottom:4px}
+.aviso span{color:#3d4a3d; font-size:14px}
+.grande{font-size:23px; font-weight:700; margin:0 0 10px}
+.barra{height:10px; background:#e4eae4; border-radius:6px; overflow:hidden; margin-bottom:14px}
+.barra>div{height:100%; background:var(--verde); border-radius:6px; transition:width .3s}
+.barra.estourou>div{background:var(--laranja)}
+.resumo{display:flex; justify-content:space-between; text-align:center; gap:6px}
+.resumo div{flex:1}
+.resumo b{display:block; font-size:15px}
+.resumo span{font-size:12px; color:var(--cinza)}
+.botoes{display:flex; gap:12px; margin-bottom:18px}
+button{
+  font:inherit; border:0; border-radius:24px; cursor:pointer;
+  padding:13px 18px; font-weight:600; font-size:15px;
+}
+.btn-primario{background:var(--verde); color:#fff; flex:1}
+.btn-primario:active{background:var(--verde-escuro)}
+.btn-suave{background:var(--verde-claro); color:var(--verde-escuro); flex:1}
+.btn-largo{width:100%; flex:none}
+h2.secao{font-size:17px; margin:6px 0 8px}
+.vazio{color:var(--cinza); padding:8px 0; margin:0}
+.item{
+  display:flex; align-items:center; gap:12px; padding:11px 4px;
+  border-bottom:1px solid var(--borda); background:none; width:100%;
+  text-align:left; border-radius:0; font-weight:400; color:var(--texto);
+}
+.item:last-child{border-bottom:0}
+.item .icone{font-size:20px; width:28px; text-align:center; flex:none}
+.item .meio{flex:1; min-width:0}
+.item .titulo{font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.item .sub{font-size:13px; color:var(--cinza)}
+.item .valor{font-weight:700; font-size:15px; flex:none}
+.dica{font-size:12px; color:var(--cinza); margin-top:12px}
+nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:10;
+  display:flex; background:var(--cartao); border-top:1px solid var(--borda);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  flex:1; background:none; border-radius:0; padding:9px 0 7px;
+  color:var(--cinza); font-size:12px; font-weight:500;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+}
+nav button .nicone{font-size:21px; line-height:1}
+nav button.ativa{color:var(--verde-escuro)}
+nav button.ativa .nicone{
+  background:var(--verde-claro); border-radius:14px; padding:2px 16px;
+}
+label{display:block; font-size:13px; color:var(--cinza); margin:0 0 5px}
+input,select{
+  width:100%; font:inherit; font-size:16px; padding:12px;
+  border:1px solid var(--borda); border-radius:10px; background:#fff; color:var(--texto);
+  margin-bottom:14px; appearance:none; -webkit-appearance:none;
+}
+input:focus,select:focus{outline:2px solid var(--verde); border-color:var(--verde)}
+.linha{display:flex; gap:12px}
+.linha>div{flex:1}
+.seg{display:flex; background:#e4eae4; border-radius:24px; padding:3px; margin-bottom:14px}
+.seg button{flex:1; background:none; padding:9px; color:var(--cinza)}
+.seg button.ativa{background:#fff; color:var(--texto); box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.numeros p{margin:5px 0; font-size:15px}
+.numeros .meta{font-weight:700}
+.numeros .nota{font-size:12px; color:var(--cinza); margin-top:8px}
+canvas#grafico{width:100%; height:180px; display:block; margin-top:10px}
+dialog{
+  border:0; border-radius:18px; padding:20px; width:calc(100% - 40px); max-width:420px;
+  box-shadow:0 12px 40px rgba(0,0,0,.25);
+}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 16px; font-size:19px}
+dialog .acoes{display:flex; justify-content:flex-end; gap:10px; margin-top:4px}
+dialog .acoes button{flex:none; padding:11px 20px}
+.btn-cancelar{background:none; color:var(--verde-escuro)}
+#toast{
+  position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(20px); background:#222; color:#fff;
+  padding:12px 20px; border-radius:24px; font-size:14px; opacity:0;
+  pointer-events:none; transition:all .3s; z-index:20; white-space:nowrap;
+}
+#toast.mostra{opacity:1; transform:translateX(-50%) translateY(0)}
+.hist-item{display:flex; align-items:center; gap:12px}
+.hist-item .meio{flex:1; min-width:0}
+.hist-item .valor{text-align:right; font-size:14px}
+.ok{color:var(--verde)} .alerta{color:var(--laranja)}
+</style>
+</head>
+<body>
+<header id="titulo">FitParceiro — Hoje</header>
+<main>
+
+  <!-- HOJE -->
+  <section class="aba ativa" id="aba-hoje">
+    <div class="cartao aviso" id="aviso-perfil" hidden>
+      <b>Complete seu perfil</b>
+      <span>Na aba Perfil, informe idade, altura, peso e meta para a meta calórica ficar certa.</span>
+    </div>
+    <div class="cartao">
+      <p class="grande" id="saldo">—</p>
+      <div class="barra" id="barra"><div style="width:0%"></div></div>
+      <div class="resumo">
+        <div><b id="r-consumidas">0 kcal</b><span>Consumidas</span></div>
+        <div><b id="r-meta">0 kcal</b><span>Meta</span></div>
+        <div><b id="r-treino">+0 kcal</b><span>Treino</span></div>
+        <div><b id="r-proteina">0 g</b><span>Proteína</span></div>
+      </div>
+    </div>
+    <div class="botoes">
+      <button class="btn-primario" id="btn-refeicao">🍽️ Refeição</button>
+      <button class="btn-suave" id="btn-treino">🏋️ Treino</button>
+    </div>
+    <h2 class="secao">Refeições de hoje</h2>
+    <div id="lista-refeicoes"></div>
+    <h2 class="secao" style="margin-top:18px">Treinos de hoje</h2>
+    <div id="lista-treinos"></div>
+    <p class="dica">Dica: toque num item para apagar.</p>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="aba" id="aba-historico">
+    <div id="lista-historico"></div>
+  </section>
+
+  <!-- PESO -->
+  <section class="aba" id="aba-peso">
+    <div class="cartao">
+      <p class="grande" id="peso-atual">—</p>
+      <p id="peso-falta" style="margin:0"></p>
+      <canvas id="grafico" width="640" height="360" hidden></canvas>
+    </div>
+    <button class="btn-primario btn-largo" id="btn-pesagem">＋ Registrar pesagem de hoje</button>
+    <h2 class="secao" style="margin-top:20px">Pesagens</h2>
+    <div id="lista-pesagens"></div>
+    <p class="dica">Dica: toque numa pesagem para apagar.</p>
+  </section>
+
+  <!-- PERFIL -->
+  <section class="aba" id="aba-perfil">
+    <label for="p-nome">Nome</label>
+    <input id="p-nome" type="text" autocomplete="name">
+    <div class="seg" id="p-sexo">
+      <button type="button" data-sexo="M">Masculino</button>
+      <button type="button" data-sexo="F">Feminino</button>
+    </div>
+    <div class="linha">
+      <div><label for="p-idade">Idade (anos)</label><input id="p-idade" type="number" inputmode="numeric"></div>
+      <div><label for="p-altura">Altura (cm)</label><input id="p-altura" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="linha">
+      <div><label for="p-peso">Peso atual (kg)</label><input id="p-peso" type="number" inputmode="decimal"></div>
+      <div><label for="p-meta">Peso meta (kg)</label><input id="p-meta" type="number" inputmode="decimal"></div>
+    </div>
+    <label for="p-atividade">Nível de atividade</label>
+    <select id="p-atividade">
+      <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
+      <option value="1.375">Leve (1–3 dias/semana)</option>
+      <option value="1.55">Moderado (3–5 dias/semana)</option>
+      <option value="1.725">Intenso (6–7 dias/semana)</option>
+      <option value="1.9">Atleta / trabalho físico pesado</option>
+    </select>
+    <div class="cartao numeros">
+      <h2 class="secao">Seus números</h2>
+      <p>Taxa metabólica basal (TMB): <span id="n-tmb">—</span> kcal/dia</p>
+      <p>Gasto total estimado (TDEE): <span id="n-tdee">—</span> kcal/dia</p>
+      <p class="meta">Meta para emagrecer: <span id="n-meta">—</span> kcal/dia</p>
+      <p class="nota">Déficit moderado de 500 kcal sobre o gasto total, com piso de segurança.
+      Estimativa pela fórmula de Mifflin-St Jeor — ajuste conforme sua evolução real.</p>
+    </div>
+    <button class="btn-primario btn-largo" id="btn-salvar-perfil">💾 Salvar perfil</button>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-aba="hoje" class="ativa"><span class="nicone">📅</span>Hoje</button>
+  <button data-aba="historico"><span class="nicone">🕘</span>Histórico</button>
+  <button data-aba="peso"><span class="nicone">⚖️</span>Peso</button>
+  <button data-aba="perfil"><span class="nicone">👤</span>Perfil</button>
+</nav>
+
+<dialog id="dlg-refeicao">
+  <h3>Adicionar refeição</h3>
+  <label for="ref-nome">Nome (ex.: Almoço)</label>
+  <input id="ref-nome" type="text">
+  <label for="ref-kcal">Calorias (kcal)</label>
+  <input id="ref-kcal" type="number" inputmode="decimal">
+  <label for="ref-prot">Proteína (g) — opcional</label>
+  <input id="ref-prot" type="number" inputmode="decimal">
+  <div class="acoes">
+    <button class="btn-cancelar" data-fechar>Cancelar</button>
+    <button class="btn-primario" id="ref-adicionar">Adicionar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-treino">
+  <h3>Adicionar treino</h3>
+  <label for="tre-tipo">Tipo (ex.: Corrida, Musculação)</label>
+  <input id="tre-tipo" type="text">
+  <label for="tre-dur">Duração (min)</label>
+  <input id="tre-dur" type="number" inputmode="numeric">
+  <label for="tre-kcal">Calorias gastas (kcal) — pode ajustar</label>
+  <input id="tre-kcal" type="number" inputmode="decimal">
+  <div class="acoes">
+    <button class="btn-cancelar" data-fechar>Cancelar</button>
+    <button class="btn-primario" id="tre-adicionar">Adicionar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-pesagem">
+  <h3>Registrar pesagem</h3>
+  <label for="pes-peso">Peso (kg)</label>
+  <input id="pes-peso" type="number" inputmode="decimal">
+  <div class="acoes">
+    <button class="btn-cancelar" data-fechar>Cancelar</button>
+    <button class="btn-primario" id="pes-salvar">Salvar</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* FitParceiro web (PWA) — mesma lógica do app Android v1.
+   Dados só neste aparelho, em localStorage. Sem conta, sem nuvem. */
+
+// ---------- modelos / cálculos (idênticos ao main.dart) ----------
+function tmb(p){ const base = 10*p.pesoKg + 6.25*p.alturaCm - 5*p.idade;
+  return p.sexo === 'M' ? base + 5 : base - 161; }
+function tdee(p){ return tmb(p) * p.fatorAtividade; }
+function metaCalorias(p){
+  const piso = Math.max(tmb(p), p.sexo === 'M' ? 1500 : 1200);
+  return Math.max(tdee(p) - 500, piso);
+}
+const perfilPadrao = () => ({nome:'', sexo:'M', idade:30, alturaCm:175,
+  pesoKg:80, pesoMetaKg:75, fatorAtividade:1.55});
+
+// ---------- persistência ----------
+const CHAVES = {perfil:'fitparceiro.perfil', dias:'fitparceiro.dias',
+  pesagens:'fitparceiro.pesagens'};
+const loja = { perfil: perfilPadrao(), temPerfil:false, dias:{}, pesagens:[] };
+
+function carregar(){
+  try{
+    const p = localStorage.getItem(CHAVES.perfil);
+    if(p){ loja.perfil = Object.assign(perfilPadrao(), JSON.parse(p)); loja.temPerfil = true; }
+    const d = localStorage.getItem(CHAVES.dias);
+    if(d) for(const dia of JSON.parse(d)) loja.dias[dia.data] = dia;
+    const ps = localStorage.getItem(CHAVES.pesagens);
+    if(ps){ loja.pesagens = JSON.parse(ps);
+      loja.pesagens.sort((a,b)=>a.data.localeCompare(b.data)); }
+  }catch(e){ /* dados corrompidos: começa do zero */ }
+}
+function salvar(){
+  localStorage.setItem(CHAVES.perfil, JSON.stringify(loja.perfil));
+  localStorage.setItem(CHAVES.dias, JSON.stringify(Object.values(loja.dias)));
+  localStorage.setItem(CHAVES.pesagens, JSON.stringify(loja.pesagens));
+  renderizarTudo();
+}
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+function chaveData(d){ const z=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function diaDe(data){ if(!loja.dias[data])
+  loja.dias[data] = {data, refeicoes:[], treinos:[]}; return loja.dias[data]; }
+const hoje = () => diaDe(chaveData(new Date()));
+const kcalConsumidas = d => d.refeicoes.reduce((s,r)=>s+r.kcal,0);
+const kcalTreino = d => d.treinos.reduce((s,t)=>s+t.kcal,0);
+const proteinaDia = d => d.refeicoes.reduce((s,r)=>s+(r.proteinaG||0),0);
+function fmtNum(v){ return Number.isInteger(v) ? String(v)
+  : v.toFixed(1).replace('.',','); }
+function fmtData(iso){ const p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function parseNum(s){ if(s==null) return null;
+  const v = parseFloat(String(s).replace(',','.')); return isNaN(v)?null:v; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+let toastTimer;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('mostra');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('mostra'),2600); }
+
+// ---------- aba Hoje ----------
+function renderHoje(){
+  const d = hoje(), meta = metaCalorias(loja.perfil);
+  const cons = kcalConsumidas(d), tre = kcalTreino(d);
+  const saldo = meta + tre - cons;
+  const prog = meta>0 ? Math.min(1, Math.max(0, cons/(meta+tre))) : 0;
+  $('aviso-perfil').hidden = loja.temPerfil;
+  $('saldo').textContent = saldo>=0
+    ? 'Restam '+fmtNum(saldo)+' kcal hoje'
+    : 'Passou '+fmtNum(-saldo)+' kcal da meta';
+  const barra=$('barra'); barra.classList.toggle('estourou', saldo<0);
+  barra.firstElementChild.style.width = (prog*100)+'%';
+  $('r-consumidas').textContent = fmtNum(cons)+' kcal';
+  $('r-meta').textContent = fmtNum(meta)+' kcal';
+  $('r-treino').textContent = '+'+fmtNum(tre)+' kcal';
+  $('r-proteina').textContent = fmtNum(proteinaDia(d))+' g';
+
+  $('lista-refeicoes').innerHTML = d.refeicoes.length ? d.refeicoes.map((r,i)=>
+    '<button class="item" data-apagar-ref="'+i+'"><span class="icone">🍽️</span>'+
+    '<span class="meio"><span class="titulo">'+esc(r.nome)+'</span>'+
+    (r.proteinaG!=null ? '<br><span class="sub">'+fmtNum(r.proteinaG)+' g de proteína</span>' : '')+
+    '</span><span class="valor">'+fmtNum(r.kcal)+' kcal</span></button>').join('')
+    : '<p class="vazio">Nenhuma refeição registrada ainda.</p>';
+
+  $('lista-treinos').innerHTML = d.treinos.length ? d.treinos.map((t,i)=>
+    '<button class="item" data-apagar-tre="'+i+'"><span class="icone">🏃</span>'+
+    '<span class="meio"><span class="titulo">'+esc(t.tipo)+'</span>'+
+    '<br><span class="sub">'+t.duracaoMin+' min</span></span>'+
+    '<span class="valor">'+fmtNum(t.kcal)+' kcal</span></button>').join('')
+    : '<p class="vazio">Nenhum treino registrado ainda.</p>';
+
+  document.querySelectorAll('[data-apagar-ref]').forEach(b=>b.onclick=()=>{
+    if(confirm('Apagar esta refeição?')){
+      hoje().refeicoes.splice(+b.dataset.apagarRef,1); salvar(); }});
+  document.querySelectorAll('[data-apagar-tre]').forEach(b=>b.onclick=()=>{
+    if(confirm('Apagar este treino?')){
+      hoje().treinos.splice(+b.dataset.apagarTre,1); salvar(); }});
+}
+
+// ---------- aba Histórico ----------
+function renderHistorico(){
+  const meta = metaCalorias(loja.perfil);
+  const dias = Object.values(loja.dias)
+    .filter(d=>d.refeicoes.length||d.treinos.length)
+    .sort((a,b)=>b.data.localeCompare(a.data));
+  $('lista-historico').innerHTML = dias.length ? dias.map(d=>{
+    const cons=kcalConsumidas(d), tre=kcalTreino(d), saldo=cons-tre, dentro=saldo<=meta;
+    return '<div class="cartao hist-item"><span class="icone '+(dentro?'ok':'alerta')+
+      '" style="font-size:22px">'+(dentro?'✅':'⚠️')+'</span>'+
+      '<span class="meio"><b>'+fmtData(d.data)+'</b><br><span class="sub" style="color:var(--cinza);font-size:13px">'+
+      d.refeicoes.length+' refeição(ões) • '+d.treinos.length+' treino(s) • '+
+      fmtNum(proteinaDia(d))+' g proteína</span></span>'+
+      '<span class="valor"><b>'+fmtNum(cons)+' − '+fmtNum(tre)+' = '+fmtNum(saldo)+' kcal</b></span></div>';
+  }).join('') : '<p class="vazio" style="text-align:center;padding-top:40px">'+
+    'Nenhum dia registrado ainda.<br>Comece pela aba Hoje.</p>';
+}
+
+// ---------- aba Peso ----------
+function renderPeso(){
+  const ps = loja.pesagens, meta = loja.perfil.pesoMetaKg;
+  const atual = ps.length ? ps[ps.length-1].pesoKg : loja.perfil.pesoKg;
+  const falta = atual - meta;
+  $('peso-atual').textContent = 'Peso atual: '+fmtNum(atual)+' kg';
+  $('peso-falta').textContent = falta>0
+    ? 'Faltam '+fmtNum(falta)+' kg para a meta de '+fmtNum(meta)+' kg'
+    : 'Meta de '+fmtNum(meta)+' kg atingida. Parabéns!';
+  $('lista-pesagens').innerHTML = ps.length ? ps.slice().reverse().map((p,ri)=>{
+    const i = ps.length-1-ri;
+    return '<button class="item" data-apagar-pes="'+i+'"><span class="icone">⚖️</span>'+
+      '<span class="meio"><span class="titulo">'+fmtNum(p.pesoKg)+' kg</span>'+
+      '<br><span class="sub">'+fmtData(p.data)+'</span></span></button>';
+  }).join('') : '<p class="vazio">Nenhuma pesagem registrada ainda.</p>';
+  document.querySelectorAll('[data-apagar-pes]').forEach(b=>b.onclick=()=>{
+    if(confirm('Apagar esta pesagem?')){
+      loja.pesagens.splice(+b.dataset.apagarPes,1); salvar(); }});
+  desenharGrafico();
+}
+function desenharGrafico(){
+  const ps = loja.pesagens, meta = loja.perfil.pesoMetaKg, cv = $('grafico');
+  if(ps.length < 2){ cv.hidden = true; return; }
+  cv.hidden = false;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  const pesos = ps.map(p=>p.pesoKg);
+  let minY = Math.min(...pesos, meta), maxY = Math.max(...pesos, meta);
+  if(maxY-minY < 2){ minY-=1; maxY+=1; }
+  const pad = 48;
+  const x = i => pad + (W-2*pad) * (ps.length===1 ? .5 : i/(ps.length-1));
+  const y = v => H-pad - (H-2*pad) * (v-minY)/(maxY-minY);
+  ctx.strokeStyle='#2e7d32'; ctx.lineWidth=3; ctx.setLineDash([12,12]);
+  ctx.beginPath(); ctx.moveTo(pad,y(meta)); ctx.lineTo(W-pad,y(meta)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#2e7d32'; ctx.font='22px sans-serif';
+  ctx.fillText('meta '+fmtNum(meta)+' kg', pad, y(meta)-10);
+  ctx.strokeStyle='#1565c0'; ctx.lineWidth=5; ctx.beginPath();
+  ps.forEach((p,i)=> i===0 ? ctx.moveTo(x(i),y(p.pesoKg)) : ctx.lineTo(x(i),y(p.pesoKg)));
+  ctx.stroke();
+  ctx.fillStyle='#1565c0';
+  ps.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(x(i),y(p.pesoKg),7,0,7); ctx.fill(); });
+  ctx.fillStyle='#6b726b';
+  ctx.fillText(fmtNum(maxY)+' kg', 0, 22);
+  ctx.fillText(fmtNum(minY)+' kg', 0, H-6);
+}
+
+// ---------- aba Perfil ----------
+let sexoSelecionado = 'M';
+function perfilDoFormulario(){
+  return { nome: $('p-nome').value.trim(), sexo: sexoSelecionado,
+    idade: parseInt($('p-idade').value)||30,
+    alturaCm: parseNum($('p-altura').value) ?? 175,
+    pesoKg: parseNum($('p-peso').value) ?? 80,
+    pesoMetaKg: parseNum($('p-meta').value) ?? 75,
+    fatorAtividade: parseFloat($('p-atividade').value)||1.55 };
+}
+function preencherPerfil(){
+  const p = loja.perfil;
+  $('p-nome').value=p.nome; $('p-idade').value=p.idade;
+  $('p-altura').value=fmtNum(p.alturaCm).replace(',','.');
+  $('p-peso').value=fmtNum(p.pesoKg).replace(',','.');
+  $('p-meta').value=fmtNum(p.pesoMetaKg).replace(',','.');
+  $('p-atividade').value=String(p.fatorAtividade);
+  sexoSelecionado=p.sexo; atualizarSegSexo(); atualizarNumeros();
+}
+function atualizarSegSexo(){
+  document.querySelectorAll('#p-sexo button').forEach(b=>
+    b.classList.toggle('ativa', b.dataset.sexo===sexoSelecionado));
+}
+function atualizarNumeros(){
+  const p = perfilDoFormulario();
+  $('n-tmb').textContent = fmtNum(tmb(p));
+  $('n-tdee').textContent = fmtNum(tdee(p));
+  $('n-meta').textContent = fmtNum(metaCalorias(p));
+}
+
+// ---------- diálogos ----------
+function abrirDialogo(id, focoId){
+  const d=$(id); d.showModal();
+  if(focoId) setTimeout(()=>$(focoId).focus(), 60);
+}
+document.querySelectorAll('dialog [data-fechar]').forEach(b=>
+  b.onclick=()=>b.closest('dialog').close());
+
+$('btn-refeicao').onclick=()=>{
+  $('ref-nome').value=''; $('ref-kcal').value=''; $('ref-prot').value='';
+  abrirDialogo('dlg-refeicao','ref-nome'); };
+$('ref-adicionar').onclick=()=>{
+  const kcal=parseNum($('ref-kcal').value);
+  if(kcal!=null && kcal>0){
+    hoje().refeicoes.push({ nome:$('ref-nome').value.trim()||'Refeição',
+      kcal, proteinaG:parseNum($('ref-prot').value) });
+    salvar(); $('dlg-refeicao').close(); toast('Refeição registrada 💪');
+  } else toast('Informe as calorias da refeição');
+};
+
+function estimarTreino(){
+  const dur=parseInt($('tre-dur').value)||0;
+  const tipo=$('tre-tipo').value.toLowerCase();
+  let porMin=6;
+  if(tipo.includes('corr')) porMin=11;
+  if(tipo.includes('bike')||tipo.includes('cicl')||tipo.includes('pedal')) porMin=9;
+  if(tipo.includes('nata')) porMin=10;
+  if(tipo.includes('muscul')) porMin=5;
+  if(dur>0) $('tre-kcal').value=Math.round(dur*porMin);
+}
+$('btn-treino').onclick=()=>{
+  $('tre-tipo').value=''; $('tre-dur').value=''; $('tre-kcal').value='';
+  abrirDialogo('dlg-treino','tre-tipo'); };
+$('tre-tipo').addEventListener('input', estimarTreino);
+$('tre-dur').addEventListener('input', estimarTreino);
+$('tre-adicionar').onclick=()=>{
+  const kcal=parseNum($('tre-kcal').value);
+  if(kcal!=null && kcal>0){
+    hoje().treinos.push({ tipo:$('tre-tipo').value.trim()||'Treino',
+      duracaoMin:parseInt($('tre-dur').value)||0, kcal });
+    salvar(); $('dlg-treino').close(); toast('Treino registrado 🔥');
+  } else toast('Informe as calorias do treino');
+};
+
+$('btn-pesagem').onclick=()=>{ $('pes-peso').value=''; abrirDialogo('dlg-pesagem','pes-peso'); };
+$('pes-salvar').onclick=()=>{
+  const peso=parseNum($('pes-peso').value);
+  if(peso!=null && peso>0){
+    const data=chaveData(new Date());
+    loja.pesagens=loja.pesagens.filter(p=>p.data!==data);
+    loja.pesagens.push({data, pesoKg:peso});
+    loja.pesagens.sort((a,b)=>a.data.localeCompare(b.data));
+    loja.perfil.pesoKg=peso;
+    salvar(); preencherPerfil(); $('dlg-pesagem').close(); toast('Pesagem salva ⚖️');
+  } else toast('Informe o peso');
+};
+
+document.querySelectorAll('#p-sexo button').forEach(b=>b.onclick=()=>{
+  sexoSelecionado=b.dataset.sexo; atualizarSegSexo(); atualizarNumeros(); });
+['p-nome','p-idade','p-altura','p-peso','p-meta','p-atividade'].forEach(id=>
+  $(id).addEventListener('input', atualizarNumeros));
+$('btn-salvar-perfil').onclick=()=>{
+  loja.perfil=perfilDoFormulario(); loja.temPerfil=true;
+  salvar(); toast('Perfil salvo. Bora, parceiro!');
+};
+
+// ---------- navegação ----------
+const TITULOS={hoje:'Hoje',historico:'Histórico',peso:'Peso',perfil:'Perfil'};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('ativa',x===b));
+  document.querySelectorAll('.aba').forEach(a=>
+    a.classList.toggle('ativa', a.id==='aba-'+b.dataset.aba));
+  $('titulo').textContent='FitParceiro — '+TITULOS[b.dataset.aba];
+  window.scrollTo(0,0);
+});
+
+function renderizarTudo(){ renderHoje(); renderHistorico(); renderPeso(); }
+
+carregar();
+preencherPerfil();
+renderizarTudo();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>
+    navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "background_color": "#f7f8f7",
+  "description": "Acompanhe calorias, treinos, peso e sua meta de emagrecimento. 100% offline, dados só no seu aparelho.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "FitParceiro — calorias e treinos",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "FitParceiro",
+  "start_url": ".",
+  "theme_color": "#2e7d32"
+}
